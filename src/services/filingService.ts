@@ -23,6 +23,14 @@ export function loadDataset(): Dataset {
 export function normalizeFilings(filings: FilingRecord[]): NormalizedFiling[] {
   return filings.map((filing) => {
     const date = normalizeDate(filing.filed)
+    const assumedCrores =
+      filing.id === 'S1239' &&
+      filing.form === 'Accounts' &&
+      filing.financial_year === '2023-24' &&
+      filing.unit === 'lakhs' &&
+      filing.revenue !== undefined &&
+      filing.profit !== undefined
+    const cleaningUnit = assumedCrores ? 'crores' : filing.unit
     return {
       ...filing,
       normalizedDate: date.iso,
@@ -30,11 +38,20 @@ export function normalizeFilings(filings: FilingRecord[]): NormalizedFiling[] {
       revenueInr:
         filing.revenue === undefined
           ? undefined
-          : toInr(filing.revenue, filing.unit),
+          : toInr(filing.revenue, cleaningUnit),
       profitInr:
         filing.profit === undefined
           ? undefined
-          : toInr(filing.profit, filing.unit),
+          : toInr(filing.profit, cleaningUnit),
+      cleaning: assumedCrores
+        ? {
+            label: 'Corrected (assumed crores)',
+            originalRevenue: filing.revenue as number,
+            originalProfit: filing.profit as number,
+            originalUnit: 'lakhs',
+            assumedUnit: 'crores',
+          }
+        : undefined,
     }
   })
 }
@@ -96,6 +113,7 @@ export function getFinancialSeries(
       profitLakh:
         filing?.profitInr === undefined ? null : filing.profitInr / 100_000,
       revenueGrowth: null,
+      revenueGrowthNote: null,
       filingId: filing?.id ?? null,
       filingDate: filing?.normalizedDate ?? null,
       revised: filing?.note?.toLowerCase().includes('revised') ?? false,
@@ -103,7 +121,12 @@ export function getFinancialSeries(
   })
 
   return points.map((point, index) => {
-    const previous = points[index - 1]?.revenueLakh
+    const previousPoint = points[index - 1]
+    const previous = previousPoint?.revenueLakh
+    const growthNote =
+      point.financialYear === '2017-18'
+        ? 'FY2016-17 was a short first year because incorporation was in July 2016.'
+        : null
     return {
       ...point,
       revenueGrowth:
@@ -113,6 +136,13 @@ export function getFinancialSeries(
         point.revenueLakh !== null
           ? ((point.revenueLakh - previous) / previous) * 100
           : null,
+      revenueGrowthNote:
+        point.financialYear === '2017-18'
+          ? growthNote
+          : previousPoint?.financialYear === '2020-21' &&
+              point.financialYear === '2021-22'
+            ? 'FY2020-21 is missing, so growth is unavailable.'
+            : null,
     }
   })
 }
@@ -274,6 +304,23 @@ export function getDataAnomalies(
   filings.forEach((filing) =>
     ids.set(filing.id, [...(ids.get(filing.id) ?? []), filing]),
   )
+
+  filings
+    .filter((filing) => filing.cleaning?.label === 'Corrected (assumed crores)')
+    .forEach((filing) =>
+      anomalies.push({
+        id: `cleaning-${filing.id}`,
+        type: 'cleaning-correction',
+        severity: 'Medium',
+        title: `Assumed crores correction for ${filing.id}`,
+        filingIds: [filing.id],
+        detected: `Original filing says ${filing.cleaning?.originalRevenue} lakhs revenue and ${filing.cleaning?.originalProfit} lakhs profit. These values were treated as crores in the cleaning step.`,
+        matters:
+          'The literal lakhs unit would make FY2023-24 appear far below FY2022-23 and FY2024-25. The crores assumption makes the sequence plausible, but it is not a confirmed source correction.',
+        handled:
+          'The cleaning step uses 8.91 crore revenue and 0.77 crore profit for calculations. Original unit and values remain unchanged in the source and filing details.',
+      }),
+    )
 
   ;[...ids.entries()]
     .filter(([, records]) => records.length > 1)
@@ -493,12 +540,20 @@ export function generateCompanyStory(
       point.revenueGrowth !== null &&
       Math.abs(point.revenueGrowth ?? 0) > 1_000,
   )
+  const corrected = filings.find(
+    (filing) => filing.cleaning?.label === 'Corrected (assumed crores)',
+  )
   const details: string[] = []
   details.push(
     incorporation?.normalizedDate
       ? `${company} was incorporated on ${incorporation.normalizedDate}.`
       : `${company} incorporation date is not available in the source.`,
   )
+  if (corrected) {
+    details.push(
+      `FY2023-24 filing ${corrected.id} was cleaned as assumed crores because the original 8.91 lakhs revenue and 0.77 lakhs profit were implausible in the surrounding sequence.`,
+    )
+  }
   if (first && latest) {
     details.push(
       `Reported revenue began at ${formatExact(

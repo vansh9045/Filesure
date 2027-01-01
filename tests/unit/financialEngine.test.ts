@@ -38,7 +38,7 @@ describe('original dataset financial calculations', () => {
       ['2019-20', 198.3, -22.6],
       ['2021-22', 412.9, 29.8],
       ['2022-23', 638, 54],
-      ['2023-24', 8.91, 0.77],
+      ['2023-24', 891, 77],
       ['2024-25', 1124.6, 102.3],
     ] as const
     expected.forEach(([year, revenue, profit]) => {
@@ -66,14 +66,14 @@ describe('original dataset financial calculations', () => {
     expect(series.filter((item) => item.financialYear === '2018-19')).toHaveLength(1)
   })
 
-  it('calculates latest margin and exceptional growth', () => {
+  it('calculates latest margin and normal growth', () => {
     const latest = getLatestFinancials(series)
     expect(latest?.financialYear).toBe('2024-25')
     expect(latest?.revenueInr).toBeCloseTo(112_460_000, 4)
     expect(latest?.profitInr).toBeCloseTo(10_230_000, 4)
     expect(latest?.margin).toBeCloseTo(9.0965676685, 6)
-    expect(latest?.growth).toBeCloseTo(12521.77, 2)
-    expect(latest?.unusualMovement).toBe(true)
+    expect(latest?.growth).toBeCloseTo(26.218, 2)
+    expect(latest?.unusualMovement).toBe(false)
   })
 
   it('calculates independent financial insights', () => {
@@ -84,8 +84,8 @@ describe('original dataset financial calculations', () => {
       '2016-17',
       '2019-20',
     ])
-    expect(insights.largestIncrease?.financialYear).toBe('2024-25')
-    expect(insights.largestDecrease?.financialYear).toBe('2023-24')
+    expect(insights.largestIncrease?.financialYear).toBe('2017-18')
+    expect(insights.largestDecrease?.financialYear).toBe('2019-20')
   })
 })
 
@@ -141,6 +141,43 @@ describe('financial conversion and edge rules', () => {
     ])
     expect(result[0]?.revenueInr).toBeUndefined()
     expect(result[0]?.profitInr).toBeUndefined()
+  })
+
+  it('cleans S1239 as assumed crores while preserving original values', () => {
+    const result = normalizeFilings([
+      filing({
+        id: 'S1239',
+        filed: '2024-10-30',
+        financial_year: '2023-24',
+        unit: 'lakhs',
+        revenue: 8.91,
+        profit: 0.77,
+      }),
+    ])
+    expect(result[0]?.revenueInr).toBe(89_100_000)
+    expect(result[0]?.profitInr).toBe(7_700_000)
+    expect(result[0]?.cleaning).toEqual({
+      label: 'Corrected (assumed crores)',
+      originalRevenue: 8.91,
+      originalProfit: 0.77,
+      originalUnit: 'lakhs',
+      assumedUnit: 'crores',
+    })
+  })
+
+  it('returns no FY2021-22 growth across missing FY2020-21', () => {
+    const point = series.find(
+      (item) => item.financialYear === '2021-22',
+    )
+    expect(point?.revenueGrowth).toBeNull()
+    expect(point?.revenueGrowthNote).toContain('FY2020-21')
+  })
+
+  it('adds a short-first-year note to FY2017-18 growth', () => {
+    const point = series.find(
+      (item) => item.financialYear === '2017-18',
+    )
+    expect(point?.revenueGrowthNote).toContain('short first year')
   })
 
   it('supports rupees, lakhs and crores in the same dataset', () => {

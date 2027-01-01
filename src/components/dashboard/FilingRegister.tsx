@@ -17,6 +17,7 @@ function originalJson(filing: NormalizedFiling) {
     dateFormat: _dateFormat,
     revenueInr: _revenueInr,
     profitInr: _profitInr,
+    cleaning: _cleaning,
     ...original
   } = filing
   return original
@@ -79,13 +80,13 @@ export function FilingRegister({ filings }: FilingRegisterProps) {
                 <Fragment key={key}>
                     <tr className="border-b border-slate-700/30 align-top hover:bg-navy-800/40">
                       <td className="px-3 py-3"><span className={`font-medium ${duplicateIds.has(filing.id) ? 'text-amber-300' : 'text-cyan-300'}`}>{filing.id}{duplicateIds.has(filing.id) && <span className="ml-2 text-[9px] uppercase">Duplicate</span>}</span></td>
-                      <td className="py-3 text-slate-300">{filing.form}{filing.note?.toLowerCase().includes('revised') && <span className="ml-2 text-[9px] uppercase text-purple-300">Revised</span>}</td>
+                      <td className="py-3 text-slate-300">{filing.form}{filing.note?.toLowerCase().includes('revised') && <span className="ml-2 text-[9px] uppercase text-purple-300">Revised</span>}{filing.cleaning && <span className="ml-2 text-[9px] uppercase text-amber-300">Corrected (assumed crores)</span>}</td>
                       <td className="py-3 text-slate-400">{displayDate(filing.normalizedDate)}</td>
                       <td className="py-3 text-slate-400">{filing.financial_year ?? '—'}</td>
                       <td className="py-3 text-slate-500">{category(filing.form)}</td>
                       <td className="py-3 pr-3"><button type="button" aria-expanded={isOpen} aria-label={`${isOpen ? 'Collapse' : 'Expand'} filing ${filing.id}`} onClick={() => setExpanded(isOpen ? null : key)}><ChevronDown size={14} className={`text-slate-500 transition ${isOpen ? 'rotate-180' : ''}`} /></button></td>
                     </tr>
-                    {isOpen && <tr><td colSpan={6} className="p-0"><pre className="mx-3 mb-3 overflow-x-auto rounded-lg border border-slate-700/40 bg-navy-950 p-3 text-[11px] leading-5 text-slate-300">{JSON.stringify(originalJson(filing), null, 2)}</pre></td></tr>}
+                    {isOpen && <tr><td colSpan={6} className="p-0">{filing.cleaning && <div className="mx-3 mb-2 rounded-lg border border-amber-300/20 bg-amber-300/[0.04] p-3 text-[11px] leading-5 text-amber-200">Corrected (assumed crores): original {filing.cleaning.originalRevenue} lakhs revenue / {filing.cleaning.originalProfit} lakhs profit. Calculations use 8.91 crore revenue / 0.77 crore profit.</div>}<pre className="mx-3 mb-3 overflow-x-auto rounded-lg border border-slate-700/40 bg-navy-950 p-3 text-[11px] leading-5 text-slate-300">{JSON.stringify(originalJson(filing), null, 2)}</pre></td></tr>}
                 </Fragment>
               )
             })}
@@ -102,7 +103,7 @@ export function FilingRegister({ filings }: FilingRegisterProps) {
                 <div className="flex items-start justify-between gap-3">
                   <div>
                     <div className={`text-xs font-semibold ${duplicateIds.has(filing.id) ? 'text-amber-300' : 'text-cyan-300'}`}>{filing.id}{duplicateIds.has(filing.id) && ' · Duplicate'}</div>
-                    <div className="mt-2 text-sm text-slate-100">{filing.form}{filing.note?.toLowerCase().includes('revised') && ' · Revised'}</div>
+                    <div className="mt-2 text-sm text-slate-100">{filing.form}{filing.note?.toLowerCase().includes('revised') && ' · Revised'}{filing.cleaning && ' · Corrected (assumed crores)'}</div>
                   </div>
                   <ChevronDown size={15} className={`text-slate-500 transition ${isOpen ? 'rotate-180' : ''}`} />
                 </div>
@@ -111,7 +112,7 @@ export function FilingRegister({ filings }: FilingRegisterProps) {
                   <span>FY {filing.financial_year ?? '—'}</span>
                 </div>
               </button>
-              {isOpen && <pre className="mt-3 overflow-x-auto whitespace-pre-wrap break-words rounded-lg border border-slate-700/40 bg-navy-950 p-3 text-[10px] leading-4 text-slate-300">{JSON.stringify(originalJson(filing), null, 2)}</pre>}
+              {isOpen && <>{filing.cleaning && <div className="mt-3 rounded-lg border border-amber-300/20 bg-amber-300/[0.04] p-3 text-[10px] leading-4 text-amber-200">Corrected (assumed crores): original {filing.cleaning.originalRevenue} lakhs revenue / {filing.cleaning.originalProfit} lakhs profit. Calculations use 8.91 crore revenue / 0.77 crore profit.</div>}<pre className="mt-3 overflow-x-auto whitespace-pre-wrap break-words rounded-lg border border-slate-700/40 bg-navy-950 p-3 text-[10px] leading-4 text-slate-300">{JSON.stringify(originalJson(filing), null, 2)}</pre></>}
             </article>
           )
         })}

@@ -32,6 +32,13 @@ export interface NormalizedFiling extends FilingRecord {
   dateFormat: DateFormat
   revenueInr?: number
   profitInr?: number
+  cleaning?: {
+    label: 'Corrected (assumed crores)'
+    originalRevenue: number
+    originalProfit: number
+    originalUnit: FilingUnit
+    assumedUnit: 'crores'
+  }
 }
 
 export interface FinancialPoint {
@@ -39,6 +46,7 @@ export interface FinancialPoint {
   revenueLakh: number | null
   profitLakh: number | null
   revenueGrowth: number | null
+  revenueGrowthNote: string | null
   filingId: string | null
   filingDate: string | null
   revised: boolean
@@ -91,6 +99,7 @@ export type AnomalyType =
   | 'unusual-movement'
   | 'loan-chronology'
   | 'missing-field'
+  | 'cleaning-correction'
 
 export interface DataAnomaly {
   id: string

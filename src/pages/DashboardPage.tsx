@@ -92,6 +92,7 @@ export function DashboardPage() {
     ['Revised accounts', anomalies.filter((item) => item.type === 'revised').length],
     ['Missing FYs', anomalies.filter((item) => item.type === 'missing-year').length],
     ['Chronology flags', anomalies.filter((item) => item.type === 'loan-chronology').length],
+    ['Assumed corrections', anomalies.filter((item) => item.type === 'cleaning-correction').length],
   ]
 
   return (

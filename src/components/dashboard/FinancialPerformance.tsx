@@ -90,6 +90,21 @@ export function FinancialPerformance({
         </div>
       )}
 
+      {data.some((point) => point.revenueGrowthNote) && (
+        <div className="mb-4 grid gap-2">
+          {data
+            .filter((point) => point.revenueGrowthNote)
+            .map((point) => (
+              <div
+                key={point.financialYear}
+                className="rounded-lg border border-amber-300/20 bg-amber-300/[0.04] px-3 py-2 text-[11px] text-amber-200"
+              >
+                FY {point.financialYear}: {point.revenueGrowthNote}
+              </div>
+            ))}
+        </div>
+      )}
+
       {showRevenue && (
         <div className="mb-8">
           <div className="mb-3 text-xs font-medium text-cyan-300">Annual revenue · INR lakh</div>
@@ -106,7 +121,7 @@ export function FinancialPerformance({
                 <XAxis dataKey="financialYear" tick={{ fill: '#64748b', fontSize: 10 }} axisLine={{ stroke: '#334155' }} tickLine={false} />
                 <YAxis tick={{ fill: '#64748b', fontSize: 10 }} axisLine={false} tickLine={false} />
                 <Tooltip contentStyle={tooltipStyle} labelFormatter={(label) => `FY ${label}`} formatter={(value) => [formatLakh(Number(value)), 'Revenue']} />
-                <Area type="monotone" dataKey="revenueLakh" stroke="#22d3ee" strokeWidth={2.4} fill="url(#revenueArea)" dot={{ r: 3, fill: '#080d1b', stroke: '#22d3ee', strokeWidth: 2 }} activeDot={{ r: 5, fill: '#22d3ee', stroke: '#080d1b', strokeWidth: 2 }} connectNulls={false} />
+                <Area type="monotone" dataKey="revenueLakh" stroke="#22d3ee" strokeWidth={2.4} fill="url(#revenueArea)" dot={{ r: 3, fill: '#080d1b', stroke: '#22d3ee', strokeWidth: 2 }} activeDot={{ r: 5, fill: '#22d3ee', stroke: '#080d1b', strokeWidth: 2 }} connectNulls />
               </AreaChart>
             </ResponsiveContainer>
           </div>
@@ -149,7 +164,7 @@ export function FinancialPerformance({
                 <YAxis tick={{ fill: '#64748b', fontSize: 10 }} axisLine={false} tickLine={false} />
                 <ReferenceLine y={0} stroke="#94a3b8" strokeWidth={1.5} strokeDasharray="5 4" />
                 <Tooltip contentStyle={tooltipStyle} labelFormatter={(label) => `FY ${label}`} formatter={(value) => [formatLakh(Number(value)), 'Profit']} />
-                <Line type="monotone" dataKey="profitLakh" stroke="#2dd4bf" strokeWidth={2.4} dot={<LossDot />} activeDot={{ r: 5, fill: '#2dd4bf', stroke: '#080d1b', strokeWidth: 2 }} connectNulls={false} />
+                <Line type="monotone" dataKey="profitLakh" stroke="#2dd4bf" strokeWidth={2.4} dot={<LossDot />} activeDot={{ r: 5, fill: '#2dd4bf', stroke: '#080d1b', strokeWidth: 2 }} connectNulls />
               </LineChart>
             </ResponsiveContainer>
           </div>
