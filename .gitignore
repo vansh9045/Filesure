@@ -49,3 +49,4 @@ Thumbs.db
 
 # AI conversation exports are intentionally preserved in ai-chats/
 # Do not add ai-chats to this ignore file.
+.vercel
