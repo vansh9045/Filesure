@@ -10,7 +10,7 @@ import {
 } from '../../src/services/filingService'
 import type { FilingRecord } from '../../src/types/filing'
 import { normalizeDate } from '../../src/utils/date'
-import { toLakh } from '../../src/utils/financial'
+import { formatPercentOne, toLakh } from '../../src/utils/financial'
 
 const dataset = datasetSchema.parse(rawDataset)
 const normalized = normalizeFilings(dataset.filings)
@@ -90,6 +90,10 @@ describe('original dataset financial calculations', () => {
 })
 
 describe('financial conversion and edge rules', () => {
+  it('formats percentages to one decimal place', () => {
+    expect(formatPercentOne(26.218)).toBe('26.2')
+    expect(formatPercentOne(39.655)).toBe('39.7')
+  })
   it('converts rupees to lakhs', () => {
     expect(toLakh(1_840_000, 'rupees')).toBeCloseTo(18.4, 6)
   })

@@ -28,6 +28,13 @@ export function formatExact(value: number): string {
   })
 }
 
+export function formatPercentOne(value: number): string {
+  return value.toLocaleString('en-IN', {
+    minimumFractionDigits: 1,
+    maximumFractionDigits: 1,
+  })
+}
+
 export function formatLakh(value: number): string {
   return `₹${value.toLocaleString('en-IN', {
     minimumFractionDigits: 2,

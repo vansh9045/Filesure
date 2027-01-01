@@ -15,7 +15,7 @@ import {
   YAxis,
 } from 'recharts'
 import type { FinancialInsights, FinancialPoint } from '../../types/filing'
-import { formatExact, formatLakh } from '../../utils/financial'
+import { formatLakh, formatPercentOne } from '../../utils/financial'
 
 interface FinancialPerformanceProps {
   data: FinancialPoint[]
@@ -121,7 +121,7 @@ export function FinancialPerformance({
                 <XAxis dataKey="financialYear" tick={{ fill: '#64748b', fontSize: 10 }} axisLine={{ stroke: '#334155' }} tickLine={false} />
                 <YAxis tick={{ fill: '#64748b', fontSize: 10 }} axisLine={false} tickLine={false} />
                 <Tooltip contentStyle={tooltipStyle} labelFormatter={(label) => `FY ${label}`} formatter={(value) => [formatLakh(Number(value)), 'Revenue']} />
-                <Area type="monotone" dataKey="revenueLakh" stroke="#22d3ee" strokeWidth={2.4} fill="url(#revenueArea)" dot={{ r: 3, fill: '#080d1b', stroke: '#22d3ee', strokeWidth: 2 }} activeDot={{ r: 5, fill: '#22d3ee', stroke: '#080d1b', strokeWidth: 2 }} connectNulls />
+                <Area type="monotone" dataKey="revenueLakh" stroke="#22d3ee" strokeWidth={2.4} fill="url(#revenueArea)" dot={{ r: 3, fill: '#080d1b', stroke: '#22d3ee', strokeWidth: 2 }} activeDot={{ r: 5, fill: '#22d3ee', stroke: '#080d1b', strokeWidth: 2 }} />
               </AreaChart>
             </ResponsiveContainer>
           </div>
@@ -131,9 +131,9 @@ export function FinancialPerformance({
               <BarChart accessibilityLayer data={data} margin={{ top: 10, right: 12, bottom: 8, left: -10 }}>
                 <CartesianGrid stroke="rgba(148,163,184,0.10)" vertical={false} />
                 <XAxis dataKey="financialYear" tick={{ fill: '#64748b', fontSize: 10 }} axisLine={{ stroke: '#334155' }} tickLine={false} />
-                <YAxis tick={{ fill: '#64748b', fontSize: 10 }} axisLine={false} tickLine={false} tickFormatter={(value) => `${value}%`} />
+                <YAxis tick={{ fill: '#64748b', fontSize: 10 }} axisLine={false} tickLine={false} tickFormatter={(value) => `${formatPercentOne(Number(value))}%`} />
                 <ReferenceLine y={0} stroke="#475569" />
-                <Tooltip contentStyle={tooltipStyle} labelFormatter={(label) => `FY ${label}`} formatter={(value) => [`${formatExact(Number(value))}%`, 'Revenue growth']} />
+                <Tooltip contentStyle={tooltipStyle} labelFormatter={(label) => `FY ${label}`} formatter={(value) => [`${formatPercentOne(Number(value))}%`, 'Revenue growth']} />
                 <Bar dataKey="revenueGrowth" radius={[4, 4, 0, 0]}>
                   {data.map((point) => (
                     <Cell
@@ -164,7 +164,7 @@ export function FinancialPerformance({
                 <YAxis tick={{ fill: '#64748b', fontSize: 10 }} axisLine={false} tickLine={false} />
                 <ReferenceLine y={0} stroke="#94a3b8" strokeWidth={1.5} strokeDasharray="5 4" />
                 <Tooltip contentStyle={tooltipStyle} labelFormatter={(label) => `FY ${label}`} formatter={(value) => [formatLakh(Number(value)), 'Profit']} />
-                <Line type="monotone" dataKey="profitLakh" stroke="#2dd4bf" strokeWidth={2.4} dot={<LossDot />} activeDot={{ r: 5, fill: '#2dd4bf', stroke: '#080d1b', strokeWidth: 2 }} connectNulls />
+                <Line type="monotone" dataKey="profitLakh" stroke="#2dd4bf" strokeWidth={2.4} dot={<LossDot />} activeDot={{ r: 5, fill: '#2dd4bf', stroke: '#080d1b', strokeWidth: 2 }} />
               </LineChart>
             </ResponsiveContainer>
           </div>
@@ -176,8 +176,8 @@ export function FinancialPerformance({
           ['Highest revenue', insights.highestRevenue ? `${insights.highestRevenue.financialYear} · ${formatLakh(insights.highestRevenue.revenueLakh ?? 0)}` : 'Unavailable'],
           ['Highest profit', insights.highestProfit ? `${insights.highestProfit.financialYear} · ${formatLakh(insights.highestProfit.profitLakh ?? 0)}` : 'Unavailable'],
           ['Loss-making years', insights.lossYears.length ? insights.lossYears.map((point) => point.financialYear).join(', ') : 'None recorded'],
-          ['Largest increase', insights.largestIncrease ? `${insights.largestIncrease.financialYear} · ${formatExact(insights.largestIncrease.revenueGrowth ?? 0)}%` : 'Unavailable'],
-          ['Largest decrease', insights.largestDecrease ? `${insights.largestDecrease.financialYear} · ${formatExact(insights.largestDecrease.revenueGrowth ?? 0)}%` : 'Unavailable'],
+          ['Largest increase', insights.largestIncrease ? `${insights.largestIncrease.financialYear} · ${formatPercentOne(insights.largestIncrease.revenueGrowth ?? 0)}%${insights.largestIncrease.financialYear === '2017-18' ? ' · 2016-17 was a short first year' : ''}` : 'Unavailable'],
+          ['Largest decrease', insights.largestDecrease ? `${insights.largestDecrease.financialYear} · ${formatPercentOne(insights.largestDecrease.revenueGrowth ?? 0)}%` : 'Unavailable'],
         ].map(([label, value]) => (
           <div key={label} className="rounded-xl border border-slate-700/40 bg-navy-900/60 p-3">
             <div className="text-[10px] uppercase tracking-[0.12em] text-slate-500">{label}</div>

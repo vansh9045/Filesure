@@ -14,7 +14,7 @@ import type {
   NormalizedFiling,
 } from '../types/filing'
 import { normalizeDate } from '../utils/date'
-import { formatExact, toInr } from '../utils/financial'
+import { formatExact, formatPercentOne, toInr } from '../utils/financial'
 
 export function loadDataset(): Dataset {
   return datasetSchema.parse(rawDataset)
@@ -426,7 +426,7 @@ export function getDataAnomalies(
         severity: 'Low',
         title: `Unusual revenue movement in FY ${point.financialYear}`,
         filingIds: point.filingId ? [point.filingId] : [],
-        detected: `Revenue changed by ${formatExact(
+        detected: `Revenue changed by ${formatPercentOne(
           point.revenueGrowth ?? 0,
         )}% compared with the previous reported year.`,
         matters:

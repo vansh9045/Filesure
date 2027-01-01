@@ -18,7 +18,7 @@ import {
   getLatestFinancials,
   normalizeFilings,
 } from '../services/filingService'
-import { formatExact, formatLakh } from '../utils/financial'
+import { formatLakh, formatPercentOne } from '../utils/financial'
 
 const FinancialPerformance = lazy(() =>
   import('../components/dashboard/FinancialPerformance').then((module) => ({
@@ -81,11 +81,11 @@ export function DashboardPage() {
   const margin =
     latest?.margin === null || latest?.margin === undefined
       ? 'Unavailable'
-      : `${formatExact(latest.margin)}%`
+      : `${formatPercentOne(latest.margin)}%`
   const growth =
     latest?.growth === null || latest?.growth === undefined
       ? 'Unavailable'
-      : `${formatExact(latest.growth)}%`
+      : `${formatPercentOne(latest.growth)}%`
   const exceptionalGrowth = latest?.unusualMovement ?? false
   const qualityHighlights = [
     ['Duplicate IDs', anomalies.filter((item) => item.type === 'duplicate').length],
